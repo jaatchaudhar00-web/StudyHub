@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>कक्षा 10वीं - HBSE & NCERT स्टडी हब</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; transition: background 0.3s, color 0.3s; }
+        body { background-color: #f4f7fc; color: #333; display: flex; flex-direction: column; min-height: 100vh; }
+        
+        /* डार्क मोड सेटिंग्स (index.html से सिंक) */
+        body.dark-mode { background-color: #1a1a2e; color: #e2e8f0; }
+        body.dark-mode .subject-card, body.dark-mode .review-section, body.dark-mode .side-panel { background: #162447; color: white; }
+        body.dark-mode .resource-links a { background: #1f4068; color: #fff; }
+        body.dark-mode .resource-links a:hover { background: #ffc107; color: #1a1a2e; }
+        body.dark-mode .comment-box { background: #1f4068; color: white; }
+
+        /* टॉप नेविगेशन बार */
+        .top-nav { background-color: #002d62; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; color: white; position: sticky; top: 0; z-index: 100; }
+        .profile-trigger { display: flex; align-items: center; gap: 8px; cursor: pointer; background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 20px; }
+        .profile-trigger:hover { background: rgba(255,255,255,0.2); }
+        .home-btn { color: white; text-decoration: none; font-weight: bold; background: #28a745; padding: 6px 15px; border-radius: 5px; }
+
+        /* साइड प्रोफाइल पैनल */
+        .side-panel { position: fixed; top: 0; left: -320px; width: 320px; height: 100%; background: white; box-shadow: 5px 0 15px rgba(0,0,0,0.1); z-index: 200; padding: 30px 20px; transition: left 0.3s ease; display: flex; flex-direction: column; }
+        .side-panel.open { left: 0; }
+        .close-panel { text-align: right; font-size: 1.5rem; cursor: pointer; color: #666; margin-bottom: 20px; }
+        .user-details-box { border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 20px; }
+        .user-details-box h3 { color: #0056b3; margin-bottom: 5px; }
+
+        /* हेडर */
+        header { 
+            background: linear-gradient(rgba(0, 45, 98, 0.85), rgba(0, 86, 179, 0.85)), 
+                        url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80'); 
+            background-size: cover; background-position: center; color: white; text-align: center; padding: 40px 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
+        }
+        header h1 { font-size: 2.2rem; margin-bottom: 10px; font-weight: 700; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+
+        .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; flex: 1; }
+        
+        /* सब्जेक्ट ग्रिड */
+        .subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .subject-card { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 8px 20px rgba(0,0,0,0.06); border-top: 5px solid #0056b3; }
+        .subject-title { font-size: 1.4rem; color: #0056b3; margin-bottom: 18px; font-weight: bold; border-bottom: 2px solid #f0f4f8; padding-bottom: 8px; text-align: center;}
+        
+        .resource-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+        .resource-links a { text-decoration: none; color: #333; background: #f0f4f8; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 8px; font-size: 0.95rem; font-weight: bold; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .resource-links a:hover { background: #0056b3; color: white; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+
+        /* कमेंट और रेटिंग */
+        .review-section { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 6px 20px rgba(0,0,0,0.05); margin-top: 50px; text-align: left; border-top: 5px solid #ffc107; }
+        .rating-stars { display: flex; gap: 5px; margin-bottom: 15px; font-size: 1.5rem; cursor: pointer; color: #ccc; }
+        .rating-stars span.active { color: #ffc107; }
+        .review-form input, .review-form textarea { width: 100%; padding: 12px; margin-bottom: 15px; border: 2px solid #ddd; border-radius: 8px; }
+        .btn-submit-review { background-color: #ffc107; padding: 12px 25px; border-radius: 8px; font-weight:bold; border:none; cursor:pointer; }
+        .comment-box { background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid #ffc107; }
+
+        /* ओनर प्रोफाइल (Footer) */
+        .owner-section { background-color: #001f42; color: white; padding: 40px 20px; margin-top: 60px; text-align: left; }
+        .owner-container { max-width: 1000px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px; }
+        .owner-section h2 { color: #28a745; margin-bottom: 15px; }
+        .owner-section ul li strong { color: #ffc107; }
+    </style>
+</head>
+<body>
+
+    <div class="top-nav">
+        <div class="profile-trigger" onclick="togglePanel()">
+            👤 <span id="topNavName">छात्र प्रोफाइल</span>
+        </div>
+        <div>
+            <a href="index.html" class="home-btn">🏠 मुख्य पेज</a>
+        </div>
+    </div>
+
+    <div class="side-panel" id="sidePanel">
+        <div class="close-panel" onclick="togglePanel()">✕ बंद करें</div>
+        <div class="user-details-box">
+            <h3>👤 छात्र प्रोफाइल</h3>
+            <p><strong>नाम:</strong> <span id="sideName">लॉगिन नहीं है</span></p>
+            <p><strong>फोन:</strong> <span id="sidePhone">-</span></p>
+            <p><strong>ईमेल:</strong> <span id="sideEmail">-</span></p>
+        </div>
+        <p style="font-size: 0.85rem; color: #666;">थीम और भाषा बदलने के लिए मुख्य पेज पर जाएं।</p>
+    </div>
+
+    <header>
+        <h1>कक्षा 10वीं (HBSE & NCERT) स्टडी मटेरियल</h1>
+        <p>चैप्टर-वाइज़ आसान नोट्स, महत्वपूर्ण प्रश्न और ऑनलाइन मॉक टेस्ट</p>
+    </header>
+
+    <div class="container">
+        <div class="subject-grid">
+            
+            <div class="subject-card" style="border-top-color: #e74c3c;">
+                <div class="subject-title">🔬 विज्ञान (Science)</div>
+                <div class="resource-links">
+                    <a href="https://ncert.nic.in/textbook/pdf/jesc1cc.pdf" download="10th_Science_Complete_Notes.pdf" target="_blank">📥 Complete Notes (PDF)</a>
+                    <a href="https://bseh.org.in/uploads/files/7fb0d616854125b29db4cc95f32a76db.pdf" download="10th_Science_Imp_Questions.pdf" target="_blank">📌 Important Notes & Q&A</a>
+                    <a href="https://www.ncrtsolutions.in/p/class-10-science-online-test.html" target="_blank">📝 Online Mock Test</a>
+                </div>
+            </div>
+
+            <div class="subject-card" style="border-top-color: #3498db;">
+                <div class="subject-title">📐 गणित (Mathematics)</div>
+                <div class="resource-links">
+                    <a href="https://ncert.nic.in/textbook/pdf/jemh1cc.pdf" download="10th_Maths_Complete_Notes.pdf" target="_blank">📥 Complete Notes (PDF)</a>
+                    <a href="https://bseh.org.in/uploads/files/cb6064f7dfeb86df3c2807f7f0df88e9.pdf" download="10th_Maths_Imp_Questions.pdf" target="_blank">📌 Important Notes & Q&A</a>
+                    <a href="https://www.ncrtsolutions.in/p/class-10-maths-online-mcq-test.html" target="_blank">📝 Online Mock Test</a>
+                </div>
+            </div>
+
+            <div class="subject-card" style="border-top-color: #2ecc71;">
+                <div class="subject-title">🌍 सामाजिक विज्ञान (SST)</div>
+                <div class="resource-links">
+                    <a href="https://ncert.nic.in/textbook.php?jess1=0-5" download="10th_SST_Complete_Notes.pdf" target="_blank">📥 Complete Notes (PDF)</a>
+                    <a href="https://bseh.org.in/uploads/files/9b3bd05b823e20e53a79a83dfdf38bf4.pdf" download="10th_SST_Imp_Questions.pdf" target="_blank">📌 Important Notes & Q&A</a>
+                    <a href="https://www.ncrtsolutions.in/p/class-10-social-science-sst-online.html" target="_blank">📝 Online Mock Test</a>
+                </div>
+            </div>
+
+            <div class="subject-card" style="border-top-color: #9b59b6;">
+                <div class="subject-title">🔤 English</div>
+                <div class="resource-links">
+                    <a href="https://ncert.nic.in/textbook.php?jeef1=0-11" download="10th_English_Complete_Notes.pdf" target="_blank">📥 Complete Notes (PDF)</a>
+                    <a href="https://bseh.org.in/uploads/files/bf494a8f1589d96c9f6d19456ff84cb0.pdf" download="10th_English_Imp_Questions.pdf" target="_blank">📌 Important Notes & Q&A</a>
+                    <a href="https://www.ncrtsolutions.in/p/class-10-english-online-mcq-test.html" target="_blank">📝 Online Mock Test</a>
+                </div>
+            </div>
+
+            <div class="subject-card" style="border-top-color: #f1c40f;">
+                <div class="subject-title">✍️ हिंदी (Hindi)</div>
+                <div class="resource-links">
+                    <a href="https://ncert.nic.in/textbook.php?jeks1=0-17" download="10th_Hindi_Complete_Notes.pdf" target="_blank">📥 Complete Notes (PDF)</a>
+                    <a href="https://bseh.org.in/uploads/files/4d715b7b90f48fca8db5a88bf0a07db9.pdf" download="10th_Hindi_Imp_Questions.pdf" target="_blank">📌 Important Notes & Q&A</a>
+                    <a href="https://www.ncrtsolutions.in/p/class-10-hindi-online-mcq-test.html" target="_blank">📝 Online Mock Test</a>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="review-section">
+            <h2 id="reviewHeading">📝 इस पेज की समीक्षा और रेटिंग</h2>
+            <div class="review-form">
+                <div class="rating-stars" id="starRating">
+                    <span onclick="setRating(1)">★</span><span onclick="setRating(2)">★</span><span onclick="setRating(3)">★</span><span onclick="setRating(4)">★</span><span onclick="setRating(5)">★</span>
+                </div>
+                <input type="text" id="revName" placeholder="अपना नाम लिखें">
+                <textarea id="revText" placeholder="क्या आपको नोट्स पसंद आए? अपने विचार यहाँ लिखें..."></textarea>
+                <button type="button" class="btn-submit-review" onclick="addComment()">कमेंट पोस्ट करें ✓</button>
+            </div>
+            <div class="comments-display" id="commentsArea">
+                </div>
+        </div>
+    </div>
+
+    <div class="owner-section">
+        <div class="owner-container">
+            <div>
+                <h2>पोर्टल एडमिन (Owner Profile)</h2>
+                <p>नमस्ते! मैं इस डिजिटल शिक्षा पोर्टल का फाउंडर और ओनर हूँ। मैंने अपनी 10वीं की शिक्षा HBSE (हरियाणा बोर्ड) से प्राप्त की है। मेरा लक्ष्य हमारे क्षेत्र के सभी छात्र-छात्राओं को बिना किसी भटकाव और बिना किसी फीस के सबसे सरल, सटीक और बेस्ट नोट्स प्रदान करना है।</p>
+            </div>
+            <div>
+                <h2>संपर्क सूत्र</h2>
+                <ul>
+                    <li><strong>नाम:</strong> [RUDRA]</li>
+                    <li><strong>मोबाइल:</strong> +91 80535 64750</li>
+                    <li><strong>स्थान:</strong> पलवल, Haryana</li>
+                    <li><strong>ईमेल:</strong> <a href="mailto:jaatchaudhar00@gmail.com" style="color: #ffc107;">jaatchaudhar00@gmail.com</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var selectedUserRating = 0;
+
+        window.onload = function() {
+            var savedName = localStorage.getItem("studentName");
+            var savedPhone = localStorage.getItem("studentPhone");
+            var savedEmail = localStorage.getItem("studentEmail");
+
+            if(savedName) {
+                document.getElementById("topNavName").innerText = "नमस्ते, " + savedName;
+                document.getElementById("sideName").innerText = savedName;
+                document.getElementById("sidePhone").innerText = savedPhone;
+                document.getElementById("sideEmail").innerText = savedEmail;
+                document.getElementById("revName").value = savedName;
+            }
+            
+            if(localStorage.getItem("theme") === "dark") {
+                document.body.classList.add("dark-mode");
+            }
+        }
+
+        function togglePanel() {
+            document.getElementById("sidePanel").classList.toggle("open");
+        }
+
+        function setRating(stars) {
+            selectedUserRating = stars;
+            var starSpans = document.getElementById("starRating").getElementsByTagName("span");
+            for (var i = 0; i < starSpans.length; i++) {
+                i < stars ? starSpans[i].classList.add("active") : starSpans[i].classList.remove("active");
+            }
+        }
+
+        function addComment() {
+            var name = document.getElementById("revName").value;
+            var text = document.getElementById("revText").value;
+            if(name === "" || text === "" || selectedUserRating === 0) { alert("कृपया सभी कॉलम भरें और रेटिंग चुनें!"); return; }
+            var starsString = "★".repeat(selectedUserRating) + "☆".repeat(5-selectedUserRating);
+            var newComment = document.createElement("div");
+            newComment.className = "comment-box";
+            newComment.innerHTML = "<h5>" + name + " <span style='color:#ffc107'>" + starsString + "</span></h5><p>" + text + "</p>";
+            document.getElementById("commentsArea").insertBefore(newComment, document.getElementById("commentsArea").childNodes[0]);
+            document.getElementById("revText").value = "";
+        }
+    </script>
+</body>
+</html>

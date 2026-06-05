@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>छात्र पंजीकरण - पोर्टल</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { background: linear-gradient(135deg, #f0f4f8, #dbe2ef); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .login-card { background: white; max-width: 450px; width: 100%; padding: 35px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-top: 6px solid #0056b3; text-align: center; }
+        .login-card h2 { color: #0056b3; margin-bottom: 20px; }
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group label { display: block; font-weight: bold; margin-bottom: 6px; font-size: 0.85rem; }
+        .input-group input { width: 100%; padding: 11px; border: 2px solid #ddd; border-radius: 7px; font-size: 0.95rem; }
+        .btn-action { width: 100%; background-color: #0056b3; color: white; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+        #otpSection { display: none; margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <h2 id="loginTitle">छात्र पंजीकरण / प्रोफाइल अपडेट</h2>
+        
+        <form id="detailsForm">
+            <div class="input-group">
+                <label>आपका पूरा नाम:</label>
+                <input type="text" id="sName" placeholder="नाम दर्ज करें" required>
+            </div>
+            <div class="input-group">
+                <label>मोबाइल नंबर (WhatsApp No.):</label>
+                <input type="tel" id="sPhone" placeholder="10 अंकों का नंबर" pattern="[0-9]{10}" required>
+            </div>
+            <div class="input-group">
+                <label>ईमेल आईडी (Gmail):</label>
+                <input type="email" id="sEmail" placeholder="example@gmail.com" required>
+            </div>
+            <button type="button" class="btn-action" onclick="sendFakeOTP()">OTP प्राप्त करें →</button>
+        </form>
+
+        <div id="otpSection">
+            <div class="input-group">
+                <label>स्क्रीन पर दिखा OTP दर्ज करें:</label>
+                <input type="text" id="otpInput" placeholder="4 अंकों का OTP">
+            </div>
+            <button type="button" class="btn-action" style="background-color: #28a745;" onclick="verifyAndSave()">वेरिफाई और सेव करें ✓</button>
+        </div>
+    </div>
+
+    <script>
+        var currentOTP = "";
+        var chosenClass = localStorage.getItem("selectedClass") || "10th";
+
+        // अगर छात्र पहले से लॉगिन है और प्रोफाइल अपडेट करने आया है, तो पुराने वैल्यू फॉर्म में भर दो
+        window.onload = function() {
+            if(localStorage.getItem("studentName")) {
+                document.getElementById("sName").value = localStorage.getItem("studentName");
+                document.getElementById("sPhone").value = localStorage.getItem("studentPhone");
+                document.getElementById("sEmail").value = localStorage.getItem("studentEmail");
+            }
+        }
+
+        function sendFakeOTP() {
+            var name = document.getElementById("sName").value;
+            var phone = document.getElementById("sPhone").value;
+            var email = document.getElementById("sEmail").value;
+            
+            if(name === "" || phone.length !== 10 || email === "") { alert("कृपया सभी जानकारी सही भरें!"); return; }
+
+            currentOTP = Math.floor(1000 + Math.random() * 9000).toString();
+            alert("सुरक्षा अलर्ट!\nआपका लॉगिन OTP है: " + currentOTP);
+            document.getElementById("otpSection").style.display = "block";
+        }
+
+        function verifyAndSave() {
+            var input = document.getElementById("otpInput").value;
+            if(input === currentOTP) {
+                // यह कोडिंग का मुख्य जादू है जो डेटा को ब्राउज़र में हमेशा के लिए सेव कर देगा
+                localStorage.setItem("studentName", document.getElementById("sName").value);
+                localStorage.setItem("studentPhone", document.getElementById("sPhone").value);
+                localStorage.setItem("studentEmail", document.getElementById("sEmail").value);
+                
+                alert("बधाई हो! प्रोफाइल सुरक्षित कर दी गई है।");
+                
+                // अब छात्र को सीधे उसकी चुनी हुई क्लास के सब्जेक्ट पेज पर भेज दो
+                window.location.href = "subjects-" + (chosenClass === "10th" ? "10" : chosenClass === "11th" ? "11" : "12") + ".html";
+            } else {
+                alert("गलत OTP!");
+            }
+        }
+    </script>
+</body>
+</html>

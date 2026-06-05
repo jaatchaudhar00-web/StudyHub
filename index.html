@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBSE & NCERT डिजिटल शिक्षा पोर्टल</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; transition: background 0.3s, color 0.3s; }
+        body { background-color: #f4f7fc; color: #333; display: flex; flex-direction: column; min-height: 100vh; }
+        
+        /* डार्क मोड की सेटिंग्स */
+        body.dark-mode { background-color: #1a1a2e; color: #e2e8f0; }
+        body.dark-mode .class-card, body.dark-mode .review-section, body.dark-mode .side-panel { background: #162447; color: white; }
+        body.dark-mode .card-body p { color: #b2bec3; }
+        body.dark-mode .comment-box { background: #1f4068; color: white; }
+
+        /* टॉप नेविगेशन बार (प्रोफाइल के लिए) */
+        .top-nav { background-color: #002d62; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; color: white; position: sticky; top: 0; z-index: 100; }
+        .profile-trigger { display: flex; align-items: center; gap: 8px; cursor: pointer; background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 20px; }
+        .profile-trigger:hover { background: rgba(255,255,255,0.2); }
+        
+        /* साइड प्रोफाइल पैनल */
+        .side-panel { position: fixed; top: 0; left: -320px; width: 320px; height: 100%; background: white; box-shadow: 5px 0 15px rgba(0,0,0,0.1); z-index: 200; padding: 30px 20px; transition: left 0.3s ease; display: flex; flex-direction: column; }
+        .side-panel.open { left: 0; }
+        .close-panel { text-align: right; font-size: 1.5rem; cursor: pointer; color: #666; margin-bottom: 20px; }
+        .user-details-box { border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 20px; }
+        .user-details-box h3 { color: #0056b3; margin-bottom: 5px; }
+        
+        /* सेटिंग्स ऑप्शन्स */
+        .setting-item { margin-bottom: 20px; text-align: left; }
+        .setting-item label { display: block; font-weight: bold; margin-bottom: 8px; font-size: 0.9rem; }
+        .setting-item select { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px; }
+        .btn-update-prof { display: block; width: 100%; background: #ffc107; color: #212529; text-align: center; padding: 10px; border-radius: 6px; text-decoration: none; font-weight: bold; margin-top: auto; }
+
+        /* हेडर और बैनर फोटो */
+        header { 
+            background: linear-gradient(rgba(0, 45, 98, 0.85), rgba(0, 86, 179, 0.85)), 
+                        url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80'); 
+            background-size: cover; background-position: center; color: white; text-align: center; padding: 60px 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
+        }
+        header h1 { font-size: 2.5rem; margin-bottom: 12px; font-weight: 700; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+
+        .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; flex: 1; }
+        .welcome-title { font-size: 1.8rem; margin-bottom: 30px; font-weight: bold; text-align: center; }
+        
+        /* क्लास कार्ड्स */
+        .class-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+        .class-card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.06); cursor: pointer; border-bottom: 5px solid #0056b3; }
+        .class-card:hover { transform: translateY(-8px); box-shadow: 0 12px 25px rgba(0,0,0,0.15); }
+        .card-img { width: 100%; height: 160px; object-fit: cover; }
+        .card-body { padding: 20px; text-align: left; }
+        .card-body h3 { font-size: 1.4rem; color: #0056b3; margin-bottom: 8px; }
+        .card-btn { display: inline-block; background-color: #28a745; color: white; padding: 8px 15px; border-radius: 5px; font-weight: bold; font-size: 0.9rem; }
+
+        /* कमेंट और रेटिंग */
+        .review-section { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 6px 20px rgba(0,0,0,0.05); margin-top: 50px; text-align: left; border-top: 5px solid #ffc107; }
+        .rating-stars { display: flex; gap: 5px; margin-bottom: 15px; font-size: 1.5rem; cursor: pointer; color: #ccc; }
+        .rating-stars span.active { color: #ffc107; }
+        .review-form input, .review-form textarea { width: 100%; padding: 12px; margin-bottom: 15px; border: 2px solid #ddd; border-radius: 8px; }
+        .btn-submit-review { background-color: #ffc107; padding: 12px 25px; border-radius: 8px; font-weight:bold; border:none; cursor:pointer; }
+        .comment-box { background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid #ffc107; }
+
+        /* ओनर प्रोफाइल (Footer) */
+        .owner-section { background-color: #001f42; color: white; padding: 40px 20px; margin-top: 60px; text-align: left; }
+        .owner-container { max-width: 1000px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px; }
+        .owner-section h2 { color: #28a745; margin-bottom: 15px; }
+        .owner-section ul li strong { color: #ffc107; }
+    </style>
+</head>
+<body>
+
+    <!-- टॉप बार विथ प्रोफाइल ट्रिगर -->
+    <div class="top-nav">
+        <div class="profile-trigger" onclick="togglePanel()">
+            👤 <span id="topNavName">प्रोफाइल और सेटिंग्स</span>
+        </div>
+        <div style="font-weight: bold; font-size: 1.1rem;">HBSE पोर्टल</div>
+    </div>
+
+    <!-- स्लाइडिंग प्रोफाइल और सेटिंग्स पैनल -->
+    <div class="side-panel" id="sidePanel">
+        <div class="close-panel" onclick="togglePanel()">✕ बंद करें</div>
+        
+        <div class="user-details-box">
+            <h3>👤 छात्र प्रोफाइल</h3>
+            <p><strong>नाम:</strong> <span id="sideName">लॉगिन नहीं है</span></p>
+            <p><strong>फोन:</strong> <span id="sidePhone">-</span></p>
+            <p><strong>ईमेल:</strong> <span id="sideEmail">-</span></p>
+        </div>
+
+        <!-- सेटिंग्स सेक्शन जो वेबसाइट को प्रोफेशनल बनाएगा -->
+        <div class="setting-item">
+            <label>🌐 भाषा बदलें (Change Language):</label>
+            <select id="langSelect" onchange="changeLanguage()">
+                <option value="hi">हिंदी (Hindi)</option>
+                <option value="en">English</option>
+            </select>
+        </div>
+
+        <div class="setting-item">
+            <label>🌙 थीम सेटिंग्स (Theme):</label>
+            <select id="themeSelect" onchange="toggleDarkMode()">
+                <option value="light">☀️ लाइट मोड (Light Mode)</option>
+                <option value="dark">🌙 डार्क मोड (Dark Mode)</option>
+            </select>
+        </div>
+
+        <a href="login.html" class="btn-update-prof" id="actionBtn">✏️ लॉगिन / प्रोफाइल अपडेट</a>
+    </div>
+
+    <!-- मुख्य हेडर -->
+    <header>
+        <h1 id="mainTitle">HBSE & NCERT डिजिटल शिक्षा पोर्टल</h1>
+        <p id="mainSubtitle">बिना किसी फीस के पाएं कक्षा 10वीं, 11वीं और 12वीं के सबसे आसान और सटीक नोट्स</p>
+    </header>
+
+    <div class="container">
+        <div class="welcome-title" id="welcomeTitle">पढ़ने के लिए अपनी कक्षा का चयन करें</div>
+        
+        <div class="class-grid">
+            <!-- 10th Card -->
+            <div class="class-card" onclick="checkLoginAndGo('10th')">
+                <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=400&q=80" class="card-img">
+                <div class="card-body">
+                    <h3 class="c10-title">कक्षा 10वीं (Class 10th)</h3>
+                    <p class="c10-desc">सभी मुख्य विषय: विज्ञान, गणित, सामाजिक विज्ञान, हिंदी और अंग्रेजी के संपूर्ण नोट्स।</p>
+                    <span class="card-btn">खोलें →</span>
+                </div>
+            </div>
+
+            <!-- 11th Card -->
+            <div class="class-card" onclick="checkLoginAndGo('11th')">
+                <img src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=400&q=80" class="card-img">
+                <div class="card-body">
+                    <h3 class="c11-title">कक्षा 11वीं (Class 11th - Science)</h3>
+                    <p class="c11-desc">विशेष नोट्स: भौतिक विज्ञान (Physics), रसायन विज्ञान (Chemistry) और गणित (Maths)।</p>
+                    <span class="card-btn">खोलें →</span>
+                </div>
+            </div>
+
+            <!-- 12th Card -->
+            <div class="class-card" onclick="checkLoginAndGo('12th')">
+                <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=400&q=80" class="card-img">
+                <div class="card-body">
+                    <h3 class="c12-title">कक्षा 12वीं (Class 12th - Science)</h3>
+                    <p class="c12-desc">बोर्ड परीक्षा विशेष: NCERT पैटर्न पर आधारित कम्प्लीट सिलेबस और मॉक टेस्ट।</p>
+                    <span class="card-btn">खोलें →</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- रेटिंग और कमेंट बॉक्स -->
+        <div class="review-section">
+            <h2 id="reviewHeading">📝 छात्र समीक्षा और रेटिंग (Reviews)</h2>
+            <div class="review-form">
+                <div class="rating-stars" id="starRating">
+                    <span onclick="setRating(1)">★</span><span onclick="setRating(2)">★</span><span onclick="setRating(3)">★</span><span onclick="setRating(4)">★</span><span onclick="setRating(5)">★</span>
+                </div>
+                <input type="text" id="revName" placeholder="अपना नाम लिखें">
+                <textarea id="revText" placeholder="अपने विचार यहाँ लिखें..."></textarea>
+                <button type="button" class="btn-submit-review" onclick="addComment()">कमेंट पोस्ट करें ✓</button>
+            </div>
+            <div class="comments-display" id="commentsArea">
+                <div class="comment-box">
+                    <h5>सचिन कुमार <span style="color:#ffc107">★★★★★</span></h5>
+                    <p>बहुत ही बढ़िया वेबसाइट है, दीदी! नोट्स बहुत आसान हैं।</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ओनर सेक्शन -->
+    <div class="owner-section">
+        <div class="owner-container">
+            <div>
+                <h2>पोर्टल एडमिन (Owner Profile)</h2>
+                <p>नमस्ते! मैं इस डिजिटल शिक्षा पोर्टल का फाउंडर और ओनर हूँ।मैंने अपनी 10वीं की शिक्षा HBSE (हरियाणा बोर्ड) से प्राप्त की है।मेरा लक्ष्य हमारे क्षेत्र के सभी छात्र-छात्राओं को बिना किसी भटकाव और बिना किसी फीस के सबसे सरल, सटीक और बेस्ट नोट्स प्रदान करना</p>
+            </div>
+            <div>
+                <h2>संपर्क सूत्र</h2>
+                <ul>
+                    <li><strong>नाम:</strong> [RUDRA]</li>
+                    <li><strong>मोबाइल:</strong> +91 80535 64750</li>
+                    <li><strong>स्थान:</strong> पलवल, हरियाणा</li>
+                    <li><strong>ईमेल:</strong> <a href="mailto:">jaatchaudhar00@gmail.com</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var selectedUserRating = 0;
+
+        // पेज लोड होते ही चेक करो कि छात्र पहले से लॉगिन है या नहीं
+        window.onload = function() {
+            var savedName = localStorage.getItem("studentName");
+            var savedPhone = localStorage.getItem("studentPhone");
+            var savedEmail = localStorage.getItem("studentEmail");
+
+            if(savedName) {
+                // अगर डेटा है, तो प्रोफाइल में नाम दिखाओ
+                document.getElementById("topNavName").innerText = "नमस्ते, " + savedName;
+                document.getElementById("sideName").innerText = savedName;
+                document.getElementById("sidePhone").innerText = savedPhone;
+                document.getElementById("sideEmail").innerText = savedEmail;
+                document.getElementById("actionBtn").innerText = "✏️ प्रोफाइल अपडेट करें";
+            }
+            
+            // थीम लोड करना
+            if(localStorage.getItem("theme") === "dark") {
+                document.body.classList.add("dark-mode");
+                document.getElementById("themeSelect").value = "dark";
+            }
+        }
+
+        function togglePanel() {
+            document.getElementById("sidePanel").classList.toggle("open");
+        }
+
+        // लॉगिन चेक करने का फंक्शन
+        function checkLoginAndGo(className) {
+            localStorage.setItem("selectedClass", className);
+            var isLoggedIn = localStorage.getItem("studentName");
+            
+            if(isLoggedIn) {
+                // अगर छात्र पहले से लॉगिन है, तो बिना लॉगिन पेज पर जाए सीधे सब्जेक्ट पेज पर भेजो
+                window.location.href = "subjects-" + (className === "10th" ? "10" : className === "11th" ? "11" : "12") + ".html";
+            } else {
+                // अगर लॉगिन नहीं है, तो लॉगिन पेज पर भेजो
+                window.location.href = "login.html";
+            }
+        }
+
+        // डार्क मोड ऑन-ऑफ
+        function toggleDarkMode() {
+            var theme = document.getElementById("themeSelect").value;
+            if(theme === "dark") {
+                document.body.classList.add("dark-mode");
+                localStorage.setItem("theme", "dark");
+            } else {
+                document.body.classList.remove("dark-mode");
+                localStorage.setItem("theme", "light");
+            }
+        }
+
+        // भाषा बदलने का प्रोफेशनल डेमो जुगाड़
+        function changeLanguage() {
+            var lang = document.getElementById("langSelect").value;
+            if(lang === "en") {
+                document.getElementById("mainTitle").innerText = "HBSE & NCERT Digital Education Portal";
+                document.getElementById("welcomeTitle").innerText = "Select Your Class to Start Studying";
+                document.getElementById("actionBtn").innerText = "✏️ Update Profile / Login";
+            } else {
+                window.location.reload(); // हिंदी के लिए रीफ्रेश कर दो
+            }
+        }
+
+        function setRating(stars) {
+            selectedUserRating = stars;
+            var starSpans = document.getElementById("starRating").getElementsByTagName("span");
+            for (var i = 0; i < starSpans.length; i++) {
+                i < stars ? starSpans[i].classList.add("active") : starSpans[i].classList.remove("active");
+            }
+        }
+
+        function addComment() {
+            var name = document.getElementById("revName").value;
+            var text = document.getElementById("revText").value;
+            if(name === "" || text === "" || selectedUserRating === 0) { alert("कृपया सभी कॉलम भरें और रेटिंग चुनें!"); return; }
+            var starsString = "★".repeat(selectedUserRating) + "☆".repeat(5-selectedUserRating);
+            var newComment = document.createElement("div");
+            newComment.className = "comment-box";
+            newComment.innerHTML = "<h5>" + name + " <span style='color:#ffc107'>" + starsString + "</span></h5><p>" + text + "</p>";
+            document.getElementById("commentsArea").insertBefore(newComment, document.getElementById("commentsArea").childNodes[0]);
+            document.getElementById("revName").value = ""; document.getElementById("revText").value = "";
+        }
+    </script>
+</body>
+</html>
